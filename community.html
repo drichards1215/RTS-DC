@@ -32,6 +32,20 @@
       text-transform: uppercase;
       color: var(--pompeii);
     }
+
+    /* ----- Phones: the two ways to join come first, the quote after ----- */
+    @media (max-width: 720px) {
+      main.wrap { display: flex; flex-direction: column; }
+      .page-title { margin: 16px 0 16px; }
+      .divider { display: none; }
+      .channels { order: 1; gap: 16px; width: 100%; }
+      .quote { order: 2; margin: 30px auto 0; }
+      .channel { padding: 18px 16px; text-align: left; border-top: 3px solid var(--navy); }
+      .channel::before { display: none; }
+      .channel h2 { font-size: 1.15rem; }
+      .channel p { margin-bottom: 14px; color: var(--ink); }
+      .channel .btn { display: block; text-align: center; padding: 15px 10px; letter-spacing: .08em; overflow-wrap: anywhere; }
+    }
   </style>
 </head>
 <body>

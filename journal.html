@@ -113,6 +113,29 @@
     .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .pair .ph-img { aspect-ratio: 1; }
 
+    /* ----- Phones: the section menu becomes three tabs, one section at a time ----- */
+    @media (max-width: 720px) {
+      .page-title { margin: 16px 0 6px; }
+      .divider { display: none; }
+      .page-intro { margin-bottom: 14px; }
+      .journal-nav {
+        top: 0; flex-wrap: nowrap; gap: 0; padding: 0; margin: 0 -16px 20px;
+        background: var(--tablet); backdrop-filter: none; border-top: 0;
+      }
+      .journal-nav a {
+        flex: 1 1 0; display: flex; align-items: center; justify-content: center; text-align: center;
+        min-height: 50px; padding: 0 4px; border: 0; white-space: normal; line-height: 1.2;
+        font-size: .72rem; font-weight: 600; color: var(--ink-soft); box-shadow: inset 0 -3px 0 transparent;
+      }
+      .journal-nav a:hover { border: 0; }
+      .journal-nav a[aria-current="true"] { color: var(--pompeii); box-shadow: inset 0 -3px 0 var(--pompeii); }
+      .journal-nav .num { display: none; }
+      .j-section { margin-bottom: 20px; }
+      .j-head .numeral { display: none; }
+      .ph { padding: 16px 14px; }
+      .ph::before { display: none; }
+      .ph .link-out { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; }
+    }
     /* Instagram call-out at the bottom */
   </style>
 </head>
@@ -141,7 +164,7 @@
 
     <nav class="journal-nav" aria-label="Journal sections">
       <a href="#field-notes"><span class="num">I</span>Field Notes</a>
-      <a href="#stories"><span class="num">II</span>Stories Behind the Stone</a>
+      <a href="#stories"><span class="num">II</span><span class="long">Stories Behind the Stone</span></a>
       <a href="#then-and-now"><span class="num">III</span>Then &amp; Now</a>
     </nav>
 
@@ -230,5 +253,33 @@
     <div class="meander" aria-hidden="true"></div>
     <div class="footer-text">Romancing the Stone · Washington DC · <a href="https://www.instagram.com/romancingthestonedc/" target="_blank" rel="noopener noreferrer">@romancingthestonedc</a></div>
   </footer>
+  <script>
+    // Phones: show one Journal section at a time, picked with the tabs.
+    // Wider screens show every section, and the tabs jump down the page.
+    (function () {
+      const phone = matchMedia("(max-width: 720px)");
+      const tabs = [...document.querySelectorAll(".journal-nav a")];
+      const sections = tabs.map(a => document.querySelector(a.getAttribute("href")));
+      const longName = document.querySelector(".journal-nav .long");
+      function pick(id) {
+        tabs.forEach((a, i) => {
+          const on = sections[i].id === id;
+          a.setAttribute("aria-current", phone.matches && on ? "true" : "false");
+          sections[i].hidden = phone.matches && !on;
+        });
+        longName.textContent = phone.matches ? "Stories" : "Stories Behind the Stone";
+      }
+      tabs.forEach(a => a.addEventListener("click", e => {
+        if (!phone.matches) return;            // wide screens: ordinary jump link
+        e.preventDefault();
+        const id = a.getAttribute("href").slice(1);
+        pick(id);
+        history.replaceState(null, "", "#" + id);
+      }));
+      const start = () => pick(sections.some(s => "#" + s.id === location.hash) ? location.hash.slice(1) : sections[0].id);
+      phone.addEventListener("change", start);
+      start();
+    })();
+  </script>
 </body>
 </html>

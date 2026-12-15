@@ -95,6 +95,27 @@
     .contact-form .honey { position: absolute; left: -9999px; width: 1px; height: 1px; }
     .contact .sent-note { color: var(--pompeii); font-style: italic; font-size: 1.1rem; }
     .contact .elsewhere { margin: 22px 0 0; font-size: .95rem; }
+
+    /* ----- Phones: the photo first, then the quote, the story and the contact form ----- */
+    @media (max-width: 720px) {
+      main.wrap { display: flex; flex-direction: column; }
+      .page-title { margin: 16px 0 12px; }
+      .divider { display: none; }
+      main.wrap > figure { order: 1; margin: 0 -16px !important; }
+      .mosaic { box-shadow: none; }
+      .mosaic-caption { margin: 8px 16px 24px; text-align: left; font-size: 1rem; }
+      .quote { order: 2; margin: 0 0 24px; text-align: left; }
+      .quote blockquote { font-family: var(--heading-font); font-style: normal; font-weight: 600; font-size: 1.3rem; line-height: 1.35; }
+      .story { order: 3; margin: 0 0 8px; padding: 0; background: none; border: 0; box-shadow: none; font-size: 1.2rem; }
+      .story::before { display: none; }
+      .contact { order: 4; margin-top: 18px; padding: 18px 16px; text-align: left; border-top: 3px solid var(--navy); }
+      .contact::before { display: none; }
+      .contact-form label { font-size: .85rem; }
+      .contact-form input, .contact-form textarea { font-size: 1.15rem; border-color: #6d7886; }
+      .contact-form input { height: 50px; }
+      .contact-form .btn { width: 100%; padding: 15px 10px; }
+      .contact .elsewhere { text-align: center; }
+    }
   </style>
 </head>
 <body>
