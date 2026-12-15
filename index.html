@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=3" />
+  <script src="./rts.js?v=3"></script>
   <style>
     /* ----- Styles used only on the landing page ----- */
     .hero {
@@ -126,9 +127,54 @@
       color: var(--ink-soft);
     }
 
+    /* Your stamps: Quest progress saved in this browser */
+    .my-stamps { max-width: 720px; margin: 40px auto 0; padding: 22px 24px 8px; }
+    .my-stamps-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .my-stamps h2 { margin: 0; font-size: 1.15rem; text-transform: uppercase; }
+    .my-stamps .tally { font-family: var(--heading-font); font-weight: 700; color: var(--pompeii); letter-spacing: .06em; }
+    .stamp-row { display: flex; justify-content: space-between; gap: 6px; padding: 16px 0 14px; text-decoration: none; }
+    .stamp-row .stamp { --s: min(64px, 15vw); }
+    .next-link {
+      display: flex; align-items: center; gap: 12px; min-height: 64px;
+      border-top: 1px solid var(--line); color: var(--ink); text-decoration: none;
+    }
+    .next-link span { flex: 1 1 auto; display: flex; flex-direction: column; }
+    .next-link strong { font-family: var(--heading-font); font-size: 1rem; letter-spacing: .04em; }
+    .next-link small { font-size: 1.05rem; color: var(--ink-soft); }
+    .next-link:hover strong { color: var(--pompeii); }
+
     .motto {
       text-align: center;
       margin-top: 50px;
+    }
+
+    /* ----- Phones: shorter hero, one main button, sections as a list ----- */
+    @media (max-width: 720px) {
+      .hero { padding: 28px 4px 4px; }
+      .hero-emblem { width: 76px; margin-bottom: 12px; }
+      .hero-kicker { font-size: .72rem; letter-spacing: .22em; }
+      .hero .lede { font-size: 1.25rem; margin: 14px auto 20px; }
+      .hero-actions .btn { flex: 1 1 100%; padding: 15px 12px; text-align: center; }
+      .hero-actions .btn + .btn { display: none; }  /* Catalog and Quest are in the tab bar */
+
+      .inscription { margin-top: 26px; padding: 14px 16px; display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; }
+      .inscription::before { display: none; }
+      .inscription .numeral-label { margin: 0; }
+      .inscription .numeral-note { display: none; }
+
+      .my-stamps { margin-top: 22px; padding: 18px 16px 4px; }
+      .my-stamps::before { display: none; }
+
+      .panels { gap: 0; margin-top: 22px; border-top: 1px solid var(--line); }
+      .panel {
+        display: grid; grid-template-columns: 34px 1fr; column-gap: 10px; align-items: baseline;
+        padding: 14px 4px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); box-shadow: none;
+      }
+      .panel::before { display: none; }
+      .panel:hover { transform: none; box-shadow: none; }
+      .panel h2 { margin: 0; font-size: 1rem; }
+      .panel p { grid-column: 2; font-size: 1.05rem; line-height: 1.3; }
+      .motto { margin-top: 32px; }
     }
     .motto .latin {
       font-family: var(--heading-font);
@@ -143,7 +189,7 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header home-header">
     <nav class="site-nav" aria-label="Site navigation" style="margin-top:0">
       <a href="./index.html" class="active">Home</a>
       <a href="./map.html">Map</a>
@@ -183,6 +229,18 @@
         <a class="btn" href="./catalog.html">Search the Catalog</a>
         <a class="btn" href="./quest.html">Start the Quest</a>
       </div>
+    </section>
+
+    <section class="my-stamps tablet" aria-labelledby="stampsHead">
+      <div class="my-stamps-head">
+        <h2 id="stampsHead">Your Stamps</h2>
+        <span class="tally" id="stampTally"></span>
+      </div>
+      <a class="stamp-row" id="stampRow" href="./quest.html" aria-label="See all your stamps on the Quest page"></a>
+      <a class="next-link" id="nextLink" href="./quest.html">
+        <span><strong id="nextTitle">Start the Quest</strong><small id="nextSub">Visit a statue and pass its quiz to fill in your first stamp.</small></span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9b2d20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      </a>
     </section>
 
     <div class="inscription tablet">
@@ -231,21 +289,52 @@
     </div>
   </main>
 
+  <!-- Phone menu along the bottom of the screen (hidden on wider screens) -->
+  <nav class="tab-bar" aria-label="Site navigation (phone)">
+    <a href="./index.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M4 20h16M6 10v10M10 10v10M14 10v10M18 10v10"/></svg><span>Home</span></a>
+    <a href="./map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4.5-5 6.5-8.3 6.5-11.5a6.5 6.5 0 0 0-13 0C5.5 12.7 7.5 16 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg><span>Map</span></a>
+    <a href="./catalog.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Catalog</span></a>
+    <a href="./quest.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.8 5 2.8-1.5-7"/></svg><span>Quest</span></a>
+    <details class="tab-more">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></summary>
+      <div class="more-sheet">
+        <a href="./journal.html"><strong>Journal</strong><span>Photos and field notes</span></a>
+        <a href="./community.html"><strong>Community</strong><span>Instagram and Discord</span></a>
+        <a href="./story.html"><strong>Story</strong><span>How it began, and how to get in touch</span></a>
+      </div>
+    </details>
+  </nav>
+
   <footer class="site-footer">
     <div class="meander" aria-hidden="true"></div>
     <div class="footer-text">Romancing the Stone · Washington DC · <a href="https://www.instagram.com/romancingthestonedc/" target="_blank" rel="noopener noreferrer">@romancingthestonedc</a></div>
   </footer>
 
   <script>
-    // Turns a number like 42 into Roman numerals like XLII
-    function toRoman(n) {
-      const map = [[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],
-                   [50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
-      let out = "";
-      for (const [value, letters] of map) {
-        while (n >= value) { out += letters; n -= value; }
+    // Turns a number like 42 into Roman numerals like XLII (helper in rts.js)
+    const toRoman = n => RTS.roman(n);
+
+    // Your stamps: collected ones first, then the next ones to earn (five in all)
+    function showStamps(items) {
+      const progress = RTS.progress();
+      const list = items.map((item, i) => ({ item, num: i + 1, state: RTS.stampState(item, progress) }));
+      const got = list.filter(s => s.state);
+      const todo = list.filter(s => !s.state);
+      const row = document.getElementById("stampRow");
+      [...got, ...todo.filter(s => s.item.page), ...todo.filter(s => !s.item.page)].slice(0, 5).forEach(s => {
+        const st = document.createElement("span");
+        st.className = "stamp " + s.state;
+        st.textContent = toRoman(s.num);
+        row.appendChild(st);
+      });
+      document.getElementById("stampTally").textContent = `${got.length ? toRoman(got.length) : "None"} of ${toRoman(items.length)}`;
+      // Next: the first statue with a story whose badge isn't earned yet
+      const next = list.find(s => s.item.page && s.state !== "badge");
+      if (next && got.length) {
+        document.getElementById("nextLink").href = "./" + next.item.page;
+        document.getElementById("nextTitle").textContent = "Next: " + next.item.title;
+        document.getElementById("nextSub").textContent = `${next.item.neighborhood}, ${next.item.year}`;
       }
-      return out;
     }
 
     // Count the entries in artworks.json and show the total in Roman numerals
@@ -254,6 +343,7 @@
       .then(items => {
         document.getElementById("romanCount").textContent = toRoman(items.length);
         document.getElementById("countNote").textContent = `(${items.length} works, and counting)`;
+        showStamps(items);
       })
       .catch(() => {
         document.getElementById("romanCount").textContent = "✦";
