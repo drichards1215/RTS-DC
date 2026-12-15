@@ -218,3 +218,125 @@ h1, h2, h3 {
   color: var(--ink-soft);
 }
 .site-footer a { text-decoration: none; }
+
+/* ==========================================================
+   Stamps (Quest progress), used on Home, Catalog, Quest and
+   statue pages. Size with --s, e.g. style="--s:48px".
+   ========================================================== */
+.stamp {
+  --s: 64px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  border: 2px dashed var(--silver);
+  background: var(--tablet);
+  color: var(--ink-soft);
+  font-family: var(--heading-font);
+  font-weight: 600;
+  font-size: max(13px, calc(var(--s) * .23));
+  line-height: 1;
+}
+.stamp.visited { border: 2.5px solid var(--pompeii); color: var(--pompeii); background: #f6ecea; transform: rotate(-8deg); }
+.stamp.badge { border: 2.5px solid var(--pompeii-dark); background: var(--pompeii); color: #fff; transform: rotate(-8deg); }
+
+/* ==========================================================
+   Phones: compact header and a tab bar along the bottom.
+   The tab bar is hidden on wider screens, which keep the top menu.
+   ========================================================== */
+.tab-bar { display: none; }
+
+@media (max-width: 720px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+
+  .site-header {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 6px 16px;
+    text-align: left;
+  }
+  .site-header .site-nav { display: none; }
+  .site-header.home-header { display: none; }
+  .brand-name { font-size: 1.05rem; letter-spacing: .08em; }
+  .brand-place { display: none; }
+  .meander { height: 22px; background-size: 27px 22px, 100% 100%; }
+  .page-title { margin-top: 22px; }
+  .site-footer { margin-top: 36px; }
+  .site-footer .footer-text { padding-bottom: 20px; }
+
+  .tab-bar {
+    position: fixed;
+    z-index: 50;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--tablet);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -2px 10px rgba(30, 41, 59, .06);
+  }
+  .tab-bar > a,
+  .tab-more > summary {
+    flex: 1 1 0;
+    min-height: 63px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    box-sizing: border-box;
+    border-top: 3px solid transparent;
+    font-family: var(--heading-font);
+    font-size: .75rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .tab-bar svg { width: 24px; height: 24px; }
+  .tab-bar > a.active,
+  .tab-more.active > summary,
+  .tab-more[open] > summary { color: var(--pompeii); border-top-color: var(--pompeii); }
+  .tab-more { flex: 1 1 0; display: flex; }
+  .tab-more > summary { list-style: none; }
+  .tab-more > summary::-webkit-details-marker { display: none; }
+  .more-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(63px + env(safe-area-inset-bottom));
+    padding: 6px 20px 10px;
+    background: var(--tablet);
+    border-top: 3px solid var(--navy);
+    box-shadow: 0 -12px 30px rgba(30, 41, 59, .22);
+  }
+  .more-sheet a {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 62px;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .more-sheet a:last-child { border-bottom: 0; }
+  .more-sheet strong { font-family: var(--heading-font); font-size: 1rem; letter-spacing: .04em; }
+  .more-sheet span { font-size: 1.05rem; color: var(--ink-soft); line-height: 1.25; }
+  .more-sheet a.active strong { color: var(--pompeii); }
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

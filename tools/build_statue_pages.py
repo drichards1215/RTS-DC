@@ -139,6 +139,7 @@ def main():
             "NEXT_TITLE": html.escape(nxt["title"]),
             "BADGE_JSON": badge_json,
             "TOTAL": str(len(items)),
+            "NUM": roman(items.index(item) + 1),  # its stamp number on the Quest page
         }.items():
             out = out.replace(f"%%{key}%%", val)
         assert "%%" not in out, f"{title}: unfilled token"

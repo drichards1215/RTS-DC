@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../styles.css" />
+  <link rel="stylesheet" href="../styles.css?v=3" />
+  <script src="../rts.js?v=3"></script>
   <style>
     /* ----- Styles for individual statue pages ----- */
     .breadcrumb {
@@ -156,6 +157,51 @@
     .q label.right { color: #1d6b3a; font-weight: 600; }
     .q label.wrong { color: var(--pompeii); text-decoration: line-through; }
     .result { font-weight: 600; margin-top: 8px; }
+
+    /* Stamp beside the name, and the two buttons under it */
+    .statue-hero { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .statue-hero .stamp { --s: 84px; }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+
+    /* Folding story parts */
+    .part > summary { list-style: none; cursor: pointer; }
+    .part > summary::-webkit-details-marker { display: none; }
+    .part > summary h2 { display: flex; align-items: center; }
+    .part > summary h2::after {
+      content: "";
+      margin-left: auto;
+      width: 10px; height: 10px;
+      border-right: 2px solid var(--pompeii);
+      border-bottom: 2px solid var(--pompeii);
+      transform: rotate(-45deg);
+      transition: transform .2s;
+    }
+    .part[open] > summary h2::after { transform: rotate(45deg); }
+
+    /* ----- Phones ----- */
+    @media (max-width: 720px) {
+      .breadcrumb { margin-top: 14px; }
+      .statue-hero { flex-direction: row; text-align: left; gap: 16px; padding-top: 14px; }
+      .statue-hero .stamp { --s: 76px; }
+      .statue-hero h1 { font-size: 1.7rem; letter-spacing: .04em; }
+      .statue-hero .where { letter-spacing: .14em; font-size: .8rem; }
+      .hero-actions .btn { flex: 1 1 0; text-align: center; padding: 15px 6px; letter-spacing: .08em; }
+      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 22px 0 10px; padding: 8px 4px; }
+      .fact { text-align: left; }
+      .fact dt { letter-spacing: .1em; }
+      .story { font-size: 1.15rem; }
+      .story h2 { margin: 0; min-height: 60px; font-size: 1.1rem; border-top: 1px solid var(--line); }
+      .part:last-child { border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+      .pullquote { padding: 14px 16px; font-size: 1.2rem; }
+      .visit-links .btn { flex: 1 1 100%; text-align: center; }
+      .quest { margin-top: 30px; padding: 22px 16px; }
+      .quest::before { display: none; }
+      .step { padding: 14px 14px; }
+      .step .btn { flex: 1 1 100%; min-height: 48px; font-size: .78rem; }
+      .q label { padding: 9px 0; }
+      .q label input { width: 20px; height: 20px; vertical-align: -4px; margin-right: 6px; }
+      .earned-panel .btn { flex: 1 1 100%; min-height: 48px; }
+    }
     .reset {
       display: block;
       text-align: center;
@@ -209,9 +255,17 @@
     <p class="breadcrumb"><a href="../catalog.html">Catalog</a> › George Washington</p>
 
     <section class="statue-hero">
-      <h1>George Washington</h1>
-      <p class="where">Washington Circle · Foggy Bottom</p>
+      <!-- Quest stamp: filled in by the script once visited / earned -->
+      <span class="stamp" id="heroStamp" aria-hidden="true">IV</span>
+      <div>
+        <h1>George Washington</h1>
+        <p class="where">Washington Circle · Foggy Bottom</p>
+      </div>
     </section>
+    <div class="hero-actions">
+      <a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.90235,-77.0503&amp;travelmode=walking" target="_blank" rel="noopener noreferrer">Directions</a>
+      <a class="btn ghost" href="#badge">Earn the badge</a>
+    </div>
 
     <dl class="facts tablet">
       <div class="fact"><dt>Sculptor</dt><dd>Clark Mills</dd></div>
@@ -220,26 +274,38 @@
       <div class="fact"><dt>Setting</dt><dd>Traffic circle from L&#x27;Enfant&#x27;s city plan</dd></div>
     </dl>
 
+    <!-- Each part folds open and shut. All open on wide screens; on phones only the first. -->
     <article class="story">
-      <h2><span class="num">I</span>The Statue</h2>
+      <details class="part" open>
+        <summary><h2><span class="num">I</span>The Statue</h2></summary>
       <p class="dropcap">In the middle of a busy traffic circle at the edge of George Washington University, the first president sits calmly on a horse that seems ready to bolt. The bronze shows Washington at the Battle of Princeton in January 1777, steady in the saddle while his horse flinches from the gunfire around them.</p>
       <p>Congress commissioned the statue in 1853 from Clark Mills, a largely self-taught sculptor who had already made the famous equestrian Andrew Jackson in Lafayette Square and who cast his work at his own foundry outside the city. It was dedicated on February 22, 1860, Washington's birthday, just months before the country split apart in the Civil War.</p>
       <p>The circle itself is part of Pierre L'Enfant's original 1791 plan for the capital, which set grand avenues and open circles throughout the city.</p>
 
       <blockquote class="pullquote">A general who stayed calm under fire, cast in bronze on a horse that doesn't.</blockquote>
+      </details>
 
-      <h2><span class="num">II</span>The Man</h2>
+      <details class="part" open>
+        <summary><h2><span class="num">II</span>The Man</h2></summary>
       <p class="dropcap">George Washington was born in Virginia in 1732 and worked as a surveyor before serving as an officer in the French and Indian War. In 1775 the Continental Congress made him commander of the Continental Army.</p>
       <p>His army lost many battles, but he kept it together. After crossing the icy Delaware River on Christmas night 1776, he won surprise victories at Trenton and then Princeton, the battle this statue shows. Five years later the British surrendered at Yorktown.</p>
       <p>Washington presided over the Constitutional Convention in 1787 and was elected the first president, the only one ever chosen unanimously by the Electoral College. He chose the site for the new capital on the Potomac, and after two terms he stepped down, setting an example later presidents followed. Washington enslaved people at his Mount Vernon estate. His will arranged for those he owned to be freed. He died in 1799.</p>
+      </details>
 
-      <h2><span class="num">III</span>Visiting</h2>
+      <details class="part" open>
+        <summary><h2><span class="num">III</span>Visiting</h2></summary>
       <p>Washington Circle is at the meeting of Pennsylvania and New Hampshire avenues with K and 23rd streets NW, a few minutes' walk from the Foggy Bottom–GWU Metro station. The statue sits in the middle of traffic, so use the marked crosswalks.</p>
       <div class="visit-links">
         <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=38.90235,-77.0503" target="_blank" rel="noopener noreferrer">Directions</a>
         <a class="btn ghost" href="https://en.wikipedia.org/wiki/Equestrian_statue_of_George_Washington_(Washington_Circle)" target="_blank" rel="noopener noreferrer">Read more on Wikipedia</a>
       </div>
+      </details>
     </article>
+    <script>
+      if (matchMedia("(max-width: 720px)").matches) {
+        document.querySelectorAll("details.part").forEach((d, i) => { if (i) d.open = false; });
+      }
+    </script>
 
     <!-- ===== Badge quest (optional, saved only in this browser) ===== -->
     <section class="quest tablet" id="badge">
@@ -311,6 +377,22 @@
       <button class="reset" id="resetBadge" type="button">Reset my progress for this badge</button>
     </section>
   </main>
+
+  <!-- Phone menu along the bottom of the screen (hidden on wider screens) -->
+  <nav class="tab-bar" aria-label="Site navigation (phone)">
+    <a href="../index.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M4 20h16M6 10v10M10 10v10M14 10v10M18 10v10"/></svg><span>Home</span></a>
+    <a href="../map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c4.5-5 6.5-8.3 6.5-11.5a6.5 6.5 0 0 0-13 0C5.5 12.7 7.5 16 12 21z"/><circle cx="12" cy="9.5" r="2.3"/></svg><span>Map</span></a>
+    <a href="../catalog.html" class="active" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>Catalog</span></a>
+    <a href="../quest.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-2.8 5 2.8-1.5-7"/></svg><span>Quest</span></a>
+    <details class="tab-more">
+      <summary><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>More</span></summary>
+      <div class="more-sheet">
+        <a href="../journal.html"><strong>Journal</strong><span>Photos and field notes</span></a>
+        <a href="../community.html"><strong>Community</strong><span>Instagram and Discord</span></a>
+        <a href="../story.html"><strong>Story</strong><span>How it began, and how to get in touch</span></a>
+      </div>
+    </details>
+  </nav>
 
   <footer class="site-footer">
     <div class="meander" aria-hidden="true"></div>
@@ -398,6 +480,7 @@
     /* ---------- Draw the current state ---------- */
     const $ = id => document.getElementById(id);
     function render() {
+      $("heroStamp").className = "stamp" + (progress.visited && progress.quizPassed ? " badge" : progress.visited ? " visited" : "");
       $("stepVisit").classList.toggle("done", !!progress.visited);
       $("stepQuiz").classList.toggle("done", !!progress.quizPassed);
 
