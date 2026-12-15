@@ -9,32 +9,77 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <!-- Map library (Leaflet 1.9.4). The integrity fingerprints make the browser refuse any altered copy. -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <link rel="stylesheet" href="./styles.css?v=3" />
   <script src="./rts.js?v=3"></script>
   <style>
     /* ----- Styles used only on the Map page ----- */
-    .map-embed-wrap {
-      position: relative;
-      width: 100%;
-      height: 75vh;
-      min-height: 420px;
-      padding: 12px;
+
+    /* Statues / Walking routes switch */
+    .view-tabs { display: flex; border-bottom: 1px solid var(--line); margin: 0 0 14px; }
+    .view-tabs button {
+      flex: 1 1 0; min-height: 48px; padding: 0 6px; border: 0; background: none; cursor: pointer;
+      font-family: var(--heading-font); font-size: .85rem; font-weight: 600; letter-spacing: .06em;
+      color: var(--ink-soft); box-shadow: inset 0 -3px 0 transparent;
     }
-    .map-embed-wrap iframe {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      border: 0;
-      display: block;
+    .view-tabs button[aria-pressed="true"] { color: var(--pompeii); box-shadow: inset 0 -3px 0 var(--pompeii); }
+
+    /* The map, with the statue panel over its right side (wide screens) or bottom (phones) */
+    .map-app { position: relative; height: 600px; border: 1px solid var(--line); background: #e9ebea; }
+    #map { position: absolute; inset: 0; font-family: var(--body-font); }
+    .map-note { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center; font-style: italic; color: var(--ink-soft); }
+
+    /* Soften the street map's colors to suit the marble theme */
+    .leaflet-tile-pane { filter: grayscale(.75) sepia(.12) brightness(1.04) contrast(.92); }
+    .leaflet-container a { color: var(--pompeii); }
+    .pin-wrap { background: none; border: 0; }
+    .pin {
+      display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+      width: 26px; height: 26px; margin: 9px; border-radius: 50%;
+      background: #fff; color: var(--pompeii); border: 3px solid var(--pompeii);
+      font: 600 15px/1 var(--heading-font); box-shadow: 0 2px 5px rgba(30,41,59,.35);
     }
+    .pin.many { width: 34px; height: 34px; margin: 5px; }
+    .pin.done { background: var(--pompeii); color: #fff; border-color: #fff; }
+    .pin.on { width: 40px; height: 40px; margin: 2px; background: var(--navy); color: #fff; border-color: #fff; }
+    .leaflet-marker-icon:focus-visible { outline: 3px solid #4f7cc0; outline-offset: 2px; border-radius: 50%; }
+
+    .sheet {
+      position: absolute; z-index: 1000; top: 12px; right: 12px; bottom: 12px; width: 330px;
+      overflow-y: auto; box-sizing: border-box; padding: 14px 18px 12px;
+      background: var(--tablet); border-top: 3px solid var(--navy); box-shadow: 0 6px 24px rgba(30,41,59,.2);
+    }
+    .sheet h2 { margin: 0; font-size: 1.1rem; }
+    .sheet .sheet-sub { color: var(--ink-soft); font-size: 1.05rem; margin-bottom: 6px; }
+    .sheet .hint { margin: 4px 0 0; color: var(--ink-soft); font-style: italic; }
+    .spot { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .spot .stamp { --s: 46px; }
+    .spot-text { flex: 1 1 auto; min-width: 0; }
+    .spot-title { font-weight: 600; font-size: 1.15rem; line-height: 1.2; }
+    .spot-sub { font-size: 1rem; line-height: 1.25; color: var(--ink-soft); }
+    .spot-links { display: flex; gap: 14px; }
+    .spot-links a { display: inline-flex; align-items: center; min-height: 40px; font-family: var(--heading-font); font-size: .78rem; font-weight: 600; letter-spacing: .04em; }
+    .full-map { margin: 12px 0 0; text-align: center; font-size: 1rem; }
+
     @media (max-width: 720px) {
-      .map-embed-wrap { height: 62vh; min-height: 360px; padding: 4px; margin: 0 -8px; width: auto; }
-      .map-embed-wrap::before { display: none; }
-      .routes { margin-top: 36px; }
-      .route a.go { display: inline-flex; align-items: center; min-height: 44px; }
+      .page-title { margin: 16px 0 10px; }
+      .divider, .page-intro { display: none; }
+      .view-tabs { margin: 0 -16px; background: var(--tablet); }
+      .map-app { margin: 0 -16px; height: calc(100vh - 250px); height: calc(100dvh - 250px); min-height: 440px; border: 0; }
+      .sheet { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 52%; box-shadow: 0 -10px 28px rgba(30,41,59,.2); }
+      .sheet.empty { max-height: none; }
+      .routes { margin-top: 18px; }
+      .route a.go {
+        display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 4px;
+        background: var(--pompeii); color: #fff; text-decoration: none;
+        font-family: var(--heading-font); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase;
+      }
     }
+
     /* ----- Walking Routes (below the map) ----- */
-    .routes { margin-top: 54px; }
+    .routes { margin-top: 10px; }
     .routes-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .routes-head h2 { margin: 0; font-size: clamp(1.2rem, 3.4vw, 1.55rem); text-transform: uppercase; }
     .soon {
@@ -80,16 +125,27 @@
     <div class="divider" aria-hidden="true">✦</div>
     <p class="page-intro">Every statue and monument, pinned across the city. Want details? <a href="./catalog.html">Search the catalog</a>.</p>
 
-    <div class="map-embed-wrap tablet">
-      <iframe
-        src="https://www.google.com/maps/d/embed?mid=1Ct2PzuSYKYIbhtWQBRulAs7N7hEk0RbG&ehbc=2E312F"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        title="Washington, D.C. Public Art &amp; Statues Map">
-      </iframe>
+    <div class="view-tabs" role="group" aria-label="Show">
+      <button type="button" id="showMap" aria-pressed="true">Statues</button>
+      <button type="button" id="showRoutes" aria-pressed="false">Walking routes</button>
     </div>
 
-    <section class="routes" id="walking-routes">
+    <div id="mapView">
+      <div class="map-app">
+        <p class="map-note" id="mapNote">Loading the map…</p>
+        <div id="map" role="region" aria-label="Map of the statues"></div>
+        <!-- Lists the statues at the pin you tap -->
+        <section class="sheet empty" id="sheet" aria-live="polite">
+          <h2 id="sheetTitle">Every statue, pinned</h2>
+          <p class="hint" id="sheetHint">Tap a pin to see the statues there. Red pins are ones you’ve stamped.</p>
+          <div class="sheet-sub" id="sheetSub" hidden></div>
+          <div id="sheetList"></div>
+        </section>
+      </div>
+      <p class="full-map"><a href="https://www.google.com/maps/d/viewer?mid=1Ct2PzuSYKYIbhtWQBRulAs7N7hEk0RbG" target="_blank" rel="noopener noreferrer">Open the full Google map ↗</a></p>
+    </div>
+
+    <section class="routes" id="walking-routes" hidden>
       <div class="routes-head"><h2>Walking Routes</h2><span class="soon">Placeholder</span></div>
       <p class="routes-lede">Short self-guided loops linking statues that sit close together.</p>
       <div class="route-grid">
@@ -138,5 +194,135 @@
     <div class="meander" aria-hidden="true"></div>
     <div class="footer-text">Romancing the Stone · Washington DC · <a href="https://www.instagram.com/romancingthestonedc/" target="_blank" rel="noopener noreferrer">@romancingthestonedc</a></div>
   </footer>
+  <script>
+    // ----- Statues / Walking routes switch -----
+    const showMap = document.getElementById("showMap"), showRoutes = document.getElementById("showRoutes");
+    function show(routes) {
+      showMap.setAttribute("aria-pressed", !routes);
+      showRoutes.setAttribute("aria-pressed", routes);
+      document.getElementById("mapView").hidden = routes;
+      document.getElementById("walking-routes").hidden = !routes;
+      history.replaceState(null, "", routes ? "#walking-routes" : location.pathname);
+      if (!routes && window.statueMap) window.statueMap.invalidateSize();
+    }
+    showMap.addEventListener("click", () => show(false));
+    showRoutes.addEventListener("click", () => show(true));
+    if (location.hash === "#walking-routes") show(true);
+
+    // ----- The map -----
+    (async function () {
+      const note = document.getElementById("mapNote");
+      if (!window.L) { note.textContent = "The map couldn’t load. Try the full Google map below."; return; }
+      let items;
+      try { items = await (await fetch("./artworks.json")).json(); }
+      catch { note.textContent = "Couldn’t load the statue list. Please refresh the page."; return; }
+      note.remove();
+
+      const progress = RTS.progress();
+      items = items.map((item, i) => ({ ...item, num: i + 1, state: RTS.stampState(item, progress) }))
+                   .filter(item => item.lat && item.lng);
+
+      // Statues within about 150 metres of each other share one pin
+      const metres = (a, b) => {
+        const R = 6371000, toRad = d => d * Math.PI / 180;
+        const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(h));
+      };
+      const groups = [];
+      items.forEach(item => {
+        const g = groups.find(g => metres(g.items[0], item) < 150);
+        g ? g.items.push(item) : groups.push({ items: [item] });
+      });
+      groups.forEach(g => {
+        g.lat = g.items.reduce((s, i) => s + i.lat, 0) / g.items.length;
+        g.lng = g.items.reduce((s, i) => s + i.lng, 0) / g.items.length;
+        g.done = g.items.every(i => i.state);
+      });
+
+      const map = window.statueMap = L.map("map", { scrollWheelZoom: false });
+      // Free OpenStreetMap streets (credit shown in the corner, as its terms ask)
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+      }).addTo(map);
+      // Start on downtown, where most statues stand: pins within 1.6 km of the White House.
+      // Zoom out (or use the minus button) for the rest.
+      const downtown = { lat: 38.8990, lng: -77.0365 };
+      const core = groups.filter(g => metres(g, downtown) < 1600);
+      map.fitBounds(core.map(g => [g.lat, g.lng]), { padding: [24, 24] });
+
+      let chosen = null;
+      const pinHtml = (g, on) => {
+        const many = g.items.length > 1;
+        return `<span class="pin${many ? " many" : ""}${g.done ? " done" : ""}${on ? " on" : ""}">${many ? g.items.length : ""}</span>`;
+      };
+      groups.forEach(g => {
+        const label = g.items.length > 1 ? `${g.items.length} works: ${g.items.map(i => i.title).join(", ")}` : g.items[0].title;
+        g.marker = L.marker([g.lat, g.lng], {
+          title: label, alt: label,
+          icon: L.divIcon({ className: "pin-wrap", html: pinHtml(g, false), iconSize: [44, 44], iconAnchor: [22, 22] })
+        }).addTo(map).on("click", () => choose(g));
+      });
+
+      function choose(g) {
+        if (chosen) chosen.marker.setIcon(L.divIcon({ className: "pin-wrap", html: pinHtml(chosen, false), iconSize: [44, 44], iconAnchor: [22, 22] }));
+        chosen = g;
+        g.marker.setIcon(L.divIcon({ className: "pin-wrap", html: pinHtml(g, true), iconSize: [44, 44], iconAnchor: [22, 22] }));
+        g.marker.setZIndexOffset(1000);
+        // Keep the chosen pin in view above the panel (phones) or left of it (wide screens)
+        if (map.getZoom() < 15) map.setView([g.lat, g.lng], 15, { animate: false });
+        requestAnimationFrame(() => {
+          const box = document.getElementById("map").getBoundingClientRect();
+          const panel = document.getElementById("sheet").getBoundingClientRect();
+          const phone = panel.width >= box.width - 1;
+          const target = phone ? L.point(box.width / 2, (panel.top - box.top) / 2)
+                               : L.point((panel.left - box.left) / 2, box.height / 2);
+          map.panBy(map.latLngToContainerPoint([g.lat, g.lng]).subtract(target));
+        });
+
+        const sheet = document.getElementById("sheet");
+        sheet.classList.remove("empty");
+        sheet.scrollTop = 0;
+        document.getElementById("sheetHint").hidden = true;
+        document.getElementById("sheetTitle").textContent = g.items[0].neighborhood;
+        const sub = document.getElementById("sheetSub");
+        sub.hidden = false;
+        sub.textContent = g.items.length > 1 ? `${g.items.length} works within a short stroll` : "1 work here";
+
+        const list = document.getElementById("sheetList");
+        list.innerHTML = "";
+        g.items.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "spot";
+          const stamp = document.createElement("span");
+          stamp.className = "stamp " + item.state;
+          stamp.setAttribute("aria-hidden", "true");
+          stamp.textContent = RTS.roman(item.num);
+          const text = document.createElement("div");
+          text.className = "spot-text";
+          const title = document.createElement("div");
+          title.className = "spot-title";
+          title.textContent = item.title;
+          const subline = document.createElement("div");
+          subline.className = "spot-sub";
+          subline.textContent = item.year + (item.state === "badge" ? ", badge earned" : item.state ? ", visited" : "");
+          const links = document.createElement("div");
+          links.className = "spot-links";
+          const add = (href, label, out) => {
+            const a = document.createElement("a");
+            a.href = href; a.textContent = label;
+            if (out) { a.target = "_blank"; a.rel = "noopener noreferrer"; }
+            links.appendChild(a);
+          };
+          add(item.page ? "./" + item.page : "./catalog.html#" + RTS.slug(item), item.page ? "Story" : "Details");
+          add(`https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=walking`, "Directions", true);
+          text.append(title, subline, links);
+          row.append(stamp, text);
+          list.appendChild(row);
+        });
+      }
+    })();
+  </script>
 </body>
 </html>
